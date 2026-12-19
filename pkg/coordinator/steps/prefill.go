@@ -146,15 +146,17 @@ func (s *PrefillStep) Execute(ctx context.Context, reqCtx *pipeline.RequestConte
 	return nil
 }
 
-// recordPrefillOutcome logs a missing kv-nixl handoff and stores prefill's
-// prompt-cache hit count on reqCtx when decode will reuse prefill's KV blocks.
+// recordPrefillOutcome logs a missing handoff for the P2P connectors and
+// stores prefill's prompt-cache hit count on reqCtx when decode will reuse
+// prefill's KV blocks.
 func recordPrefillOutcome(logger logr.Logger, reqCtx *pipeline.RequestContext, kvName, path string, cachedTokens *int) {
-	// kv-nixl always requests a remote-decode handoff, so missing
+	// kv-nixl and kv-moriio always request a remote-decode handoff, so missing
 	// kv_transfer_params means decode will recompute the whole prompt. Older
 	// engines (< v0.29.0) silently drop top-level transfer params on this route,
 	// which is the most common cause. Empty params are not a failure for the
-	// other connectors: kv-shared-storage carries no wire fields at all.
-	decodeRecomputesPrompt := len(reqCtx.KVTransferParams) == 0 && kvName == kv.NIXL
+	// other connectors: kv-shared-storage carries no wire fields at all, and
+	// kv-sglang and kv-offloading use their own handshake.
+	decodeRecomputesPrompt := (kvName == kv.NIXL || kvName == kv.MoRIIO) && len(reqCtx.KVTransferParams) == 0
 	if decodeRecomputesPrompt {
 		logger.Info("prefill returned no kv_transfer_params; decode will recompute the prompt",
 			"kvConnector", kvName, "path", path)

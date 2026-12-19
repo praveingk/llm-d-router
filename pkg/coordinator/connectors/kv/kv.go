@@ -69,6 +69,8 @@ func Build(name string) (Connector, error) {
 	switch name {
 	case NIXL:
 		return nixlKV{}, nil
+	case MoRIIO:
+		return moriioKV{}, nil
 	case SharedStorage:
 		return sharedStorageKV{}, nil
 	case SGLang:

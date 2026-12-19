@@ -32,6 +32,13 @@ import (
 // so the decode pod can pull KV blocks from the prefill pod.
 type nixlKV struct{}
 
+// NIXLHasRemoteBlockIDs reports whether kv_transfer_params carries a non-empty
+// remote_block_ids, the truthiness vLLM's NIXL scheduler applies to the field.
+func NIXLHasRemoteBlockIDs(params map[string]any) bool {
+	ids, ok := params[reqcommon.FieldRemoteBlockIDs].([]any)
+	return ok && len(ids) > 0
+}
+
 func (nixlKV) Name() string { return NIXL }
 
 func (nixlKV) PreparePrefillKVParams(ctx context.Context, _ *pipeline.RequestContext) map[string]any {
