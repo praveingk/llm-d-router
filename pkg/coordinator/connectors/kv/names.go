@@ -18,6 +18,7 @@ package kv
 
 const (
 	NIXL          = "kv-nixl"
+	MoRIIO        = "kv-moriio"
 	SharedStorage = "kv-shared-storage"
 	SGLang        = "kv-sglang"
 	Offloading    = "kv-offloading"

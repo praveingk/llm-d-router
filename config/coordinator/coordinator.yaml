@@ -197,9 +197,14 @@ pipeline:
   # kv_connector picks the protocol used to coordinate KV-cache transfer
   # between prefill and decode pods.
   #   kv-nixl           - NIXL P2P RDMA
+  #   kv-moriio         - MoRI-IO READ (prefill holds KV; decode pulls it)
   #   kv-shared-storage - shared filesystem / object store (default)
   #   kv-sglang         - SGLang-style KV bootstrap
   #   kv-offloading     - vLLM OffloadingConnector P2P tier
+  #
+  # kv-moriio is READ-only. MoRI-IO WRITE needs the decode endpoint and DP
+  # rank in the prefill request, before the coordinator has selected decode;
+  # see docs/coordinator_architecture.md for the required pipeline change.
   kv_connector: kv-shared-storage
 
   # ec_connector picks the protocol used to ship encoded multimodal embedding
